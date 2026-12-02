@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>chapter-tracker hero</title>
+<style>
+  :root {
+    --paper: #F3DCC4;
+    --card: #F8E9D8;
+    --ink: #141414;
+    --ink-2: #3b352e;
+    --muted: #6b5d4f;
+    --line: rgba(20, 20, 20, .14);
+    --seal: #E0402B;
+    --ribbon: #B02A1A;
+    --on-seal: #FBEFE2;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --sans: -apple-system, "SF Pro Display", system-ui, sans-serif;
+    --mono: "SF Mono", ui-monospace, Menlo, monospace;
+    --mincho: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  }
+  html, body { margin: 0; }
+  body {
+    position: relative;
+    width: 1200px;
+    height: 800px;
+    overflow: hidden;
+    background: var(--paper) var(--grain);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Everything stays between y 90 and 710, so the 1200x630 social card is a centre crop. */
+  .copy { position: absolute; left: 76px; top: 214px; width: 480px; }
+  .seal {
+    display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 26px;
+    background: var(--seal); color: #F7E7D5; border-radius: 7px; transform: rotate(-4deg);
+    font: 600 40px/1 var(--mincho); box-shadow: inset 0 0 0 2px rgba(247, 231, 213, .35);
+  }
+  h1 { margin: 0 0 18px; font-size: 56px; white-space: nowrap; font-weight: 800; letter-spacing: -2.5px; line-height: 1; }
+  p { margin: 0; max-width: 450px; font-size: 27px; line-height: 1.32; color: var(--ink-2); }
+  .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+  .tags span {
+    padding: 7px 16px;
+    border: 1.5px solid rgba(20, 20, 20, .8);
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .tags span.seal-tag { border-color: var(--seal); background: var(--seal); color: #F7E7D5; }
+
+  .shelf {
+    position: absolute;
+    left: 612px;
+    top: 206px;
+    width: 512px;
+    padding: 22px 26px 26px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--card) var(--grain);
+    box-shadow: 0 2px 4px rgba(70, 45, 20, .12), 0 30px 60px -28px rgba(70, 45, 20, .7);
+  }
+  .tabs { display: flex; gap: 24px; margin-bottom: 34px; border-bottom: 1px solid var(--line); }
+  .tabs span { position: relative; padding-bottom: 12px; font-size: 16px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .tabs span.on { color: var(--ink); }
+  .tabs span.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--seal); }
+  .tabs b { font: 500 13px var(--mono); color: var(--muted); }
+  .tabs .on b { color: var(--ribbon); }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px 22px; }
+  .item { position: relative; }
+  .cover {
+    display: grid; place-items: center; aspect-ratio: 2 / 3; border-radius: 10px;
+    font: 600 54px/1 var(--mincho);
+    outline: 1px solid var(--line); outline-offset: -1px;
+    box-shadow: 0 14px 26px -16px rgba(70, 45, 20, .55);
+  }
+  .c1 { background: var(--ink) var(--grain); color: #F3DCC4; }
+  .c2 { background: #FBEFE2 var(--grain); color: var(--ink-2); }
+  .c3 { background: #5a4636 var(--grain); color: #F3DCC4; }
+  .plus {
+    position: absolute; top: -6px; right: 12px; width: 36px; height: 50px; padding-top: 10px;
+    box-sizing: border-box; text-align: center;
+    border-radius: 2px 2px 0 0; background: var(--ribbon); color: var(--on-seal);
+    font: 700 14px/1 var(--sans); letter-spacing: -.02em;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  }
+  .plus.pulled { height: 58px; background: var(--seal); }
+  .title { margin-top: 10px; font-size: 15px; font-weight: 650; line-height: 1.25; white-space: nowrap; }
+  .meta { margin-top: 3px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .meta em { font-style: normal; font-weight: 700; color: var(--ribbon); }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="seal" aria-hidden="true">栞</div>
+    <h1>chapter-tracker</h1>
+    <p>Your own reading list for manga, manhwa, manhua and novels.</p>
+    <div class="tags">
+      <span class="seal-tag">Your own copy</span>
+      <span>Workers + D1</span>
+      <span>JSON API</span>
+    </div>
+  </div>
+
+  <div class="shelf">
+    <div class="tabs">
+      <span class="on">Reading <b>12</b></span>
+      <span>Planned <b>31</b></span>
+      <span>Completed <b>84</b></span>
+      <span>On hold <b>3</b></span>
+    </div>
+    <div class="grid">
+      <div class="item">
+        <div class="cover c1">鯉</div>
+        <div class="plus pulled">+1</div>
+        <div class="title">Neon Koi</div>
+        <div class="meta">Manga · Ch. <em>129</em></div>
+      </div>
+      <div class="item">
+        <div class="cover c2">潮</div>
+        <div class="plus">+1</div>
+        <div class="title">Tidewater Ledger</div>
+        <div class="meta">Manhwa · Ch. 12</div>
+      </div>
+      <div class="item">
+        <div class="cover c3">夜</div>
+        <div class="plus">+1</div>
+        <div class="title">Night Market</div>
+        <div class="meta">Manhua · Ch. 57</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
