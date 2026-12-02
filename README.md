@@ -20,6 +20,7 @@
 </p>
 
 <p align="center">
+  <a href="https://mangaki.app/chapter-tracker/">Website</a> ·
   <a href="#install">Install</a> ·
   <a href="#using-it">Using it</a> ·
   <a href="#api">API</a> ·
