@@ -1,6 +1,14 @@
 {
   "name": "chapter-tracker",
+  "description": "Your own reading list for manga, manhwa, manhua and novels: one Cloudflare Worker and a D1 database in your own account.",
   "private": true,
+  "license": "MIT",
+  "homepage": "https://mangaki.app/chapter-tracker/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jutsustudio/chapter-tracker.git"
+  },
+  "bugs": "https://github.com/jutsustudio/chapter-tracker/issues",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",

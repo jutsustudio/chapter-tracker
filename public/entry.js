@@ -1,5 +1,5 @@
 import {
-  KINDS, PRIORITIES, SOURCE_STATUSES, STATUSES, api, cover, entryBody, h, message, nextClock, options, remember, state,
+  KINDS, PRIORITIES, SOURCE_STATUSES, STATUSES, api, cover, entryBody, h, message, nextClock, options, remember, setTitle, state,
 } from "./lib.js";
 import { seriesSearch, workFromSeries } from "./mangabaka.js";
 
@@ -35,6 +35,7 @@ export async function entry(main, id) {
 }
 
 function render(main, e, work, note) {
+  setTitle(e.title);
   const notice = h("div", {}, note ?? "");
   const show = (text, kind) => notice.replaceChildren(message(text, kind));
   const field = (label, input) => h("label", {}, label, input);

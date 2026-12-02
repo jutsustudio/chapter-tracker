@@ -1,17 +1,19 @@
 import { add } from "./add.js";
 import { entry } from "./entry.js";
-import { api, h, loadAll, message } from "./lib.js";
+import { api, h, loadAll, message, setTitle } from "./lib.js";
 import { library } from "./library.js";
 import { settings } from "./settings.js";
 
 const main = document.getElementById("main");
 const views = { "": library, add, entry, settings };
+const titles = { "": "Library", add: "Add a series", settings: "Settings" }; // an entry names itself once loaded
 let signedIn = false;
 
 function route() {
   if (!signedIn) return;
   const [, name = "", arg = ""] = location.hash.match(/^#\/([^/]*)\/?(.*)$/) ?? [];
   const view = views[name] ?? library;
+  setTitle(name === "entry" ? null : titles[name] ?? titles[""]);
   document.querySelectorAll("nav a").forEach((a) => a.setAttribute("aria-current", String(a.getAttribute("href") === `#/${name}`)));
   view(main, decodeURIComponent(arg), signOut);
   window.scrollTo(0, 0);
@@ -20,6 +22,7 @@ function route() {
 function login(note) {
   signedIn = false;
   document.body.classList.add("signed-out");
+  setTitle("Sign in");
   const password = h("input", { type: "password", required: true, autocomplete: "current-password", "aria-label": "Password" });
   const notice = h("div", {}, note ?? "");
   async function submit(ev) {

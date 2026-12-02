@@ -102,6 +102,9 @@ export function cover(url, title, size) {
     : h("div", { class: `cover ${size} blank`, "aria-hidden": "true" }, (title ?? "?").trim().charAt(0));
 }
 
+/** Names the browser tab after the page; history and bookmarks keep it. */
+export const setTitle = (page) => (document.title = page ? `${page} · chapter-tracker` : "chapter-tracker");
+
 export function message(text, kind = "info") {
   return h("p", { class: `message ${kind}`, role: kind === "error" ? "alert" : "status" }, text);
 }

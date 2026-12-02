@@ -15,7 +15,7 @@
   <a href="https://github.com/jutsustudio/chapter-tracker/actions/workflows/ci.yml"><img src="https://github.com/jutsustudio/chapter-tracker/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-141414?logo=cloudflare&logoColor=white" alt="Cloudflare Workers and D1">
   <img src="https://img.shields.io/badge/runtime%20deps-1-141414" alt="One runtime dependency">
-  <img src="https://img.shields.io/badge/size-26%20KiB%20gzipped-141414" alt="26 KiB gzipped">
+  <img src="https://img.shields.io/badge/worker-26%20KiB%20gzipped-141414" alt="Worker: 26 KiB gzipped">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-E0402B" alt="MIT"></a>
 </p>
 
@@ -54,8 +54,8 @@ has no social feed or recommendations.
   forward unless you ask otherwise.
 - **Your data, in files.** Export to JSON or CSV at any time. The JSON file imports
   back into any copy.
-- **Small.** One runtime dependency (Hono), no build step, about 26 KiB gzipped. Light
-  and dark themes follow the system.
+- **Small.** One runtime dependency (Hono) and no build step. Gzipped, the Worker is about
+  26 KiB and the web page about 25 KiB. Light and dark themes follow the system.
 
 ## Install
 
