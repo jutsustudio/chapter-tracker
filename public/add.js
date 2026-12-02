@@ -15,7 +15,7 @@ async function addEntry(work, status) {
   }
 }
 
-const openLink = (id) => h("a", { class: "button", href: `#/entry/${id}` }, "In list");
+const openLink = (id) => h("a", { class: "button in-list", href: `#/entry/${id}` }, "In list");
 
 export function add(main) {
   let mine = inList();
@@ -50,12 +50,13 @@ export function add(main) {
     extra: h("label", { class: "check" }, hide, "Hide titles in my list"),
   });
 
-  main.replaceChildren(
+  main.replaceChildren(h("div", { class: "narrow" },
     h("h1", {}, "Add a series"),
+    h("p", { class: "lead" }, "Find it on MangaBaka and add it as Reading or Plan. Titles, cover and links come with it."),
     notice,
     search.node,
     ownForm(notice),
-  );
+  ));
   main.querySelector("input[type=search]").focus();
 }
 
@@ -80,13 +81,13 @@ function ownForm(notice) {
     }
   }
 
-  return h("details", { class: "panel" },
+  return h("details", { class: "panel add-own" },
     h("summary", {}, "Not on MangaBaka? Add it yourself"),
-    h("form", { class: "form", onsubmit: submit },
-      h("label", {}, "Title", title),
+    h("form", { class: "form grid cols-3", onsubmit: submit },
+      h("label", { class: "wide" }, "Title", title),
       h("label", {}, "Type", kind),
       h("label", {}, "Chapters in total", total),
       h("label", {}, "Status", status),
-      h("button", { class: "primary" }, "Add"),
+      h("div", { class: "form-actions" }, h("button", { class: "primary" }, "Add to list")),
     ));
 }

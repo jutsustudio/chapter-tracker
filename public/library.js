@@ -4,6 +4,7 @@ import {
 } from "./lib.js";
 
 const SORTS = { updated: "Last updated", title: "Title", rating: "Rating", priority: "Priority" };
+const LAYOUTS = { grid: "Grid", list: "List" };
 const view = { status: "reading", kind: "", q: "", sort: "updated", layout: "grid", ...pref("library", {}), selecting: false, selected: new Set() };
 
 const compare = {
@@ -106,15 +107,20 @@ export function library(main) {
     renderTabs(all);
     renderItems(all);
     renderBar();
+    for (const [value, button] of layouts) button.setAttribute("aria-pressed", String(view.layout === value));
+    select.setAttribute("aria-pressed", String(view.selecting));
   }
 
+  const layouts = Object.entries(LAYOUTS).map(([value, label]) =>
+    [value, h("button", { type: "button", onclick: () => { view.layout = value; save(); render(); } }, label)]);
+  const select = h("button", { type: "button", onclick: () => { view.selecting = !view.selecting; view.selected.clear(); render(); } }, "Select");
   const search = h("input", { type: "search", placeholder: "Filter by title", value: view.q, "aria-label": "Filter by title", oninput: (ev) => { view.q = ev.target.value; renderItems(inKind()); } });
   const tools = h("div", { class: "row tools" },
     search,
     h("select", { "aria-label": "Type", onchange: (ev) => { view.kind = ev.target.value; save(); render(); } }, options(KINDS, view.kind, "All types")),
     h("select", { "aria-label": "Sort", onchange: (ev) => { view.sort = ev.target.value; save(); render(); } }, options(SORTS, view.sort)),
-    h("button", { type: "button", title: "Switch between grid and list", onclick: () => { view.layout = view.layout === "grid" ? "list" : "grid"; save(); render(); } }, "Grid / List"),
-    h("button", { type: "button", onclick: () => { view.selecting = !view.selecting; view.selected.clear(); render(); } }, "Select"),
+    h("div", { class: "segmented", role: "group", "aria-label": "Layout" }, layouts.map(([, button]) => button)),
+    select,
   );
 
   main.replaceChildren(tabs, tools, notice, bar, items);

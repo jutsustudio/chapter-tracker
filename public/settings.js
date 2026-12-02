@@ -29,21 +29,20 @@ const CHUNK_WORKS = 500;
 const CHUNK_ENTRIES = 1000;
 
 export function settings(main, _arg, signOut) {
-  main.replaceChildren(
+  main.replaceChildren(h("div", { class: "narrow" },
     h("h1", {}, "Settings"),
     display(),
     apps(),
     files(),
     h("section", { class: "panel" },
-      h("h2", {}, "Session"),
-      h("p", { class: "muted small" }, "Signs out of this browser. Tokens keep working."),
-      h("button", { type: "button", onclick: signOut }, "Sign out")),
-  );
+      heading("Session", "Signs out of this browser. Tokens keep working."),
+      h("div", {}, h("button", { type: "button", onclick: signOut }, "Sign out"))),
+  ));
 }
 
 function display() {
   const notice = h("div");
-  const adult = h("input", { type: "checkbox", checked: state.settings.show_adult });
+  const adult = h("input", { type: "checkbox", class: "switch", role: "switch", checked: state.settings.show_adult });
   const current = state.settings.title_lang;
   // A code set through the API stays selectable even when the list lacks it.
   const langs = current && !LANGS[current] ? { ...LANGS, [current]: current } : LANGS;
@@ -67,12 +66,17 @@ function display() {
 
   return h("section", { class: "panel" },
     h("h2", {}, "Display"),
-    h("label", { class: "check" }, adult, "Show adult series (erotica and pornographic)"),
-    h("label", {}, "Title language", lang,
-      h("span", { class: "muted small" }, "Series show their title in this language when they have one. Otherwise English, then a romanized title.")),
+    setting("Adult series", "Show erotica and pornographic series in search and in your list.", adult),
+    setting("Title language", "Series show their title in this language when they have one. Otherwise English, then a romanized title.", lang),
     notice,
   );
 }
+
+const setting = (name, about, control) => h("label", { class: "setting" },
+  h("span", { class: "setting-text" }, h("span", { class: "setting-name" }, name), h("span", { class: "muted small" }, about)),
+  control);
+
+const heading = (title, ...about) => h("div", { class: "panel-head" }, h("h2", {}, title), h("p", { class: "muted small" }, ...about));
 
 function copyButton(text) {
   const button = h("button", {
@@ -147,11 +151,10 @@ function apps() {
 
   refresh();
   return h("section", { class: "panel" },
-    h("h2", {}, "Apps"),
-    h("p", { class: "muted small" }, "A token lets an app or a script read and change your list. It can't create, list or revoke tokens. ",
+    heading("Apps", "A token lets an app or a script read and change your list. It can't create, list or revoke tokens. ",
       h("a", { href: "https://github.com/jutsustudio/chapter-tracker#api", target: "_blank", rel: "noopener" }, "How apps use it")),
     list,
-    h("form", { class: "row token-form", onsubmit: create }, h("label", { class: "grow" }, "Name", name), submit),
+    h("form", { class: "token-form", onsubmit: create }, h("label", { class: "grow" }, "New token name", name), submit),
     created,
     notice,
   );
@@ -219,12 +222,12 @@ function files() {
   input.addEventListener("change", run);
 
   return h("section", { class: "panel" },
-    h("h2", {}, "Export and import"),
-    h("p", { class: "row" },
+    heading("Export and import", "JSON imports back into any copy; CSV is for spreadsheets."),
+    h("div", { class: "row" },
       h("a", { class: "button", href: "/api/export?format=json", download: true }, "Export JSON"),
       h("a", { class: "button", href: "/api/export?format=csv", download: true }, "Export CSV")),
-    h("label", {}, "Import a chapter-tracker JSON file", input),
-    h("p", { class: "muted small" }, "Import merges: series match by MangaBaka or other IDs, and the newer version of each entry wins."),
+    h("label", {}, "Import a chapter-tracker JSON file", input,
+      h("span", { class: "muted small" }, "Series match by MangaBaka or other IDs, and the newer version of each entry wins.")),
     notice,
   );
 }

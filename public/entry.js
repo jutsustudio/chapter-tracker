@@ -119,7 +119,7 @@ function render(main, e, work, note) {
         links.length ? h("p", { class: "links" }, links) : null,
       )),
     notice,
-    h("form", { class: "form grid", onsubmit: save },
+    h("form", { class: "panel form grid", onsubmit: save },
       field("Status", f.status),
       field("Chapter", f.chapter),
       field("Chapter label", f.chapter_label),
@@ -129,10 +129,10 @@ function render(main, e, work, note) {
       field("Started", f.started_at),
       field("Finished", f.finished_at),
       field("Rereads", f.rereads),
-      h("label", { class: "wide" }, "Tags", f.tags),
+      h("label", { class: "span-3" }, "Tags", f.tags),
       h("label", { class: "wide" }, "Where I stopped", f.resume_note),
       h("label", { class: "wide" }, "Note", f.note),
-      h("div", { class: "row wide" },
+      h("div", { class: "form-actions" },
         h("button", { class: "primary" }, "Save"),
         h("button", { type: "button", class: "danger", onclick: remove }, "Delete")),
     ),
@@ -179,13 +179,13 @@ function editWork(work, done, show) {
 
   return h("details", { class: "panel" },
     h("summary", {}, "Edit series details"),
-    h("form", { class: "form", onsubmit: submit },
+    h("form", { class: "form grid cols-3", onsubmit: submit },
       h("label", {}, "Type", kind),
       h("label", {}, "Chapters in total", total),
       h("label", {}, "Release status", status),
-      h("label", {}, "Cover URL", coverUrl),
+      h("label", { class: "wide" }, "Cover URL", coverUrl),
       h("fieldset", {}, h("legend", {}, "Titles"), rows, h("button", { type: "button", onclick: () => addRow() }, "Add title")),
-      h("button", { class: "primary" }, "Save series"),
+      h("div", { class: "form-actions" }, h("button", { class: "primary" }, "Save series")),
     ));
 }
 
