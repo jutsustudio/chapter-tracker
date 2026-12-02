@@ -148,8 +148,8 @@ details.panel[open] > summary::after { background-size: 14px 2px, 2px 0; }
 details.panel > :not(summary) { margin: 0 26px 24px; }
 
 .form { display: grid; gap: 16px; max-width: 540px; }
-.form label, .panel > label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.form label > *, .panel > label > * { color: var(--ink); font-size: 16px; font-weight: 400; }
+.form label, .panel > label, .token-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.form label > *, .panel > label > *, .token-form label > * { color: var(--ink); font-size: 16px; font-weight: 400; }
 .form label > .muted, .panel > label > .muted { color: var(--muted); font-size: 13px; }
 .form.grid { max-width: none; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 18px 16px; }
 .form.grid .wide { grid-column: 1 / -1; }
@@ -279,6 +279,7 @@ main > .form.grid { padding: 26px; background: var(--card); border: 1px solid va
 /* Settings */
 .tokens { list-style: none; padding: 0; margin: 0 0 16px; display: grid; }
 .tokens li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.token-form { align-items: end; }
 .secret { margin-top: 16px; padding: 16px; border: 1.5px solid var(--seal); border-radius: 16px; display: grid; gap: 10px; }
 .secret p { margin: 0; }
 .secret > p:first-child { font-weight: 700; color: var(--seal-text); }

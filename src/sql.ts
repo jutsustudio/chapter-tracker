@@ -6,9 +6,9 @@
 export const BUMP_REV = "UPDATE meta SET value = value + 1 WHERE key = 'rev'";
 export const REV = "(SELECT value FROM meta WHERE key = 'rev')";
 
-/** Display title of work `w`: the language picked in settings, then English, then a romanization, then the primary title. */
+/** Display title of work `w`: the language picked in settings (tags ignore case), then English, then a romanization, then the primary title. */
 export const TITLE = `(SELECT t.title FROM work_title t WHERE t.work_id = w.id
-  ORDER BY t.lang IS (SELECT value FROM meta WHERE key = 'title_lang') DESC,
+  ORDER BY lower(t.lang) IS lower((SELECT value FROM meta WHERE key = 'title_lang')) DESC,
            t.lang IS 'en' DESC,
            ifnull(t.lang LIKE '%-Latn', 0) DESC,
            t.is_primary DESC,

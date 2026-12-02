@@ -70,6 +70,8 @@ describe("works", () => {
     expect(work.title).toBe("Star Garden");
     await call("PATCH", "/api/settings", { title_lang: "ja" });
     expect((await call("GET", `/api/works/${work.id}`)).body.title).toBe("星の庭");
+    await call("PATCH", "/api/settings", { title_lang: "ja-latn" });
+    expect((await call("GET", `/api/works/${work.id}`)).body.title).toBe("Hoshi no Niwa");
     await call("PATCH", "/api/settings", { title_lang: null });
   });
 

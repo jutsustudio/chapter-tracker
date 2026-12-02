@@ -1,6 +1,29 @@
-import { api, h, loadAll, message, state } from "./lib.js";
+import { api, h, loadAll, message, options, state } from "./lib.js";
 
-const LANGS = ["en", "ja", "ja-Latn", "ko", "ko-Latn", "zh", "zh-Hans", "zh-Hant", "zh-Latn", "es", "fr", "de", "it", "pt", "pt-BR", "ru", "uk", "pl", "id", "vi", "th", "tr"];
+// Codes as MangaBaka writes them. With no choice, titles show in English.
+const LANGS = {
+  ja: "Japanese",
+  "ja-Latn": "Japanese, romanized",
+  ko: "Korean",
+  "ko-Latn": "Korean, romanized",
+  zh: "Chinese",
+  "zh-Hant": "Chinese, traditional",
+  "zh-Latn": "Chinese, romanized",
+  de: "German",
+  es: "Spanish",
+  "es-la": "Spanish, Latin America",
+  fr: "French",
+  id: "Indonesian",
+  it: "Italian",
+  pl: "Polish",
+  pt: "Portuguese",
+  "pt-br": "Portuguese, Brazil",
+  ru: "Russian",
+  th: "Thai",
+  tr: "Turkish",
+  uk: "Ukrainian",
+  vi: "Vietnamese",
+};
 // The server takes up to 1000 works and 1000 entries per request.
 const CHUNK_WORKS = 500;
 const CHUNK_ENTRIES = 1000;
@@ -11,64 +34,80 @@ export function settings(main, _arg, signOut) {
     display(),
     apps(),
     files(),
-    h("section", { class: "panel" }, h("h2", {}, "Session"), h("button", { type: "button", onclick: signOut }, "Sign out")),
+    h("section", { class: "panel" },
+      h("h2", {}, "Session"),
+      h("p", { class: "muted small" }, "Signs out of this browser. Tokens keep working."),
+      h("button", { type: "button", onclick: signOut }, "Sign out")),
   );
 }
 
 function display() {
   const notice = h("div");
   const adult = h("input", { type: "checkbox", checked: state.settings.show_adult });
-  const lang = h("input", { list: "langs", value: state.settings.title_lang ?? "", placeholder: "en", maxlength: 16 });
+  const current = state.settings.title_lang;
+  // A code set through the API stays selectable even when the list lacks it.
+  const langs = current && !LANGS[current] ? { ...LANGS, [current]: current } : LANGS;
+  const lang = h("select", {}, options(langs, current, "English"));
 
   async function save(patch) {
     try {
       state.settings = await api("PATCH", "/settings", patch);
       await loadAll(); // titles and hidden entries depend on these settings
-      notice.replaceChildren(message("Saved."));
+      const saved = message("Saved.");
+      notice.replaceChildren(saved);
+      setTimeout(() => saved.remove(), 2500);
     } catch (err) {
+      adult.checked = state.settings.show_adult;
+      lang.value = state.settings.title_lang ?? "";
       notice.replaceChildren(message(err.message, "error"));
     }
   }
   adult.addEventListener("change", () => save({ show_adult: adult.checked }));
-  lang.addEventListener("change", () => save({ title_lang: lang.value.trim() || null }));
+  lang.addEventListener("change", () => save({ title_lang: lang.value || null }));
 
   return h("section", { class: "panel" },
     h("h2", {}, "Display"),
     h("label", { class: "check" }, adult, "Show adult series (erotica and pornographic)"),
-    h("label", {}, "Title language", lang, h("span", { class: "muted small" }, "Titles in this language come first, then English, then romanized ones.")),
-    h("datalist", { id: "langs" }, LANGS.map((l) => h("option", { value: l }))),
+    h("label", {}, "Title language", lang,
+      h("span", { class: "muted small" }, "Series show their title in this language when they have one. Otherwise English, then a romanized title.")),
     notice,
   );
 }
 
 function copyButton(text) {
-  return h("button", {
+  const button = h("button", {
     type: "button",
-    async onclick(ev) {
+    async onclick() {
       try {
         await navigator.clipboard.writeText(text);
-        ev.target.textContent = "Copied";
+        button.textContent = "Copied";
       } catch {
-        ev.target.textContent = "Copy failed";
+        button.textContent = "Copy failed";
       }
+      setTimeout(() => (button.textContent = "Copy"), 2000);
     },
   }, "Copy");
+  return button;
 }
+
+const date = (ms) => new Date(ms).toLocaleDateString(undefined, { dateStyle: "medium" });
 
 function apps() {
   const list = h("ul", { class: "tokens" });
   const notice = h("div");
   const created = h("div");
-  const name = h("input", { required: true, maxlength: 64, placeholder: "Mangaki on iPhone", "aria-label": "Token name" });
+  const name = h("input", { required: true, maxlength: 64, placeholder: "e.g. Phone app" });
+  const submit = h("button", { class: "primary" }, "Create token");
+  let shown = null; // the token in the box below; revoking it hides the box
 
   async function refresh() {
     try {
       const tokens = await api("GET", "/tokens");
       list.replaceChildren(...tokens.map((t) => h("li", { class: "row" },
-        h("span", { class: "grow" }, t.name, h("span", { class: "muted small" }, ` · created ${new Date(t.created_at).toLocaleDateString()}`,
-          t.last_used_at ? ` · last used ${new Date(t.last_used_at).toLocaleDateString()}` : " · never used")),
+        h("div", { class: "grow" }, t.name,
+          h("div", { class: "muted small" }, `Created ${date(t.created_at)} · ${t.last_used_at ? `last used ${date(t.last_used_at)}` : "never used"}`)),
         h("button", { type: "button", class: "danger", onclick: () => revoke(t) }, "Revoke"))));
-      if (!tokens.length) list.append(h("li", { class: "muted" }, "No apps connected."));
+      if (!tokens.length) list.append(h("li", { class: "muted" }, "No tokens yet."));
     } catch (err) {
       notice.replaceChildren(message(err.message, "error"));
     }
@@ -78,6 +117,7 @@ function apps() {
     if (!confirm(`Revoke “${t.name}”? Apps using it lose access.`)) return;
     try {
       await api("DELETE", `/tokens/${t.id}`);
+      if (t.id === shown) created.replaceChildren();
       refresh();
     } catch (err) {
       notice.replaceChildren(message(err.message, "error"));
@@ -86,27 +126,32 @@ function apps() {
 
   async function create(ev) {
     ev.preventDefault();
+    submit.disabled = true;
     try {
-      const { token } = await api("POST", "/tokens", { name: name.value });
-      const link = `mangaki://add-tracker?url=${encodeURIComponent(location.origin)}&token=${token}`;
+      const t = await api("POST", "/tokens", { name: name.value.trim() });
+      shown = t.id;
       name.value = "";
+      notice.replaceChildren();
       created.replaceChildren(h("div", { class: "secret" },
-        h("p", {}, "Copy the token now. It isn't shown again."),
-        h("div", { class: "row" }, h("code", { class: "grow" }, token), copyButton(token)),
-        h("p", { class: "muted small" }, "Or open this link on the device with Mangaki:"),
-        h("div", { class: "row" }, h("code", { class: "grow" }, link), copyButton(link))));
+        h("p", {}, `Copy the token for “${t.name}” now. It isn't shown again.`),
+        h("div", { class: "row" }, h("code", { class: "grow" }, t.token), copyButton(t.token)),
+        h("p", { class: "muted small" }, "The app also needs this address:"),
+        h("div", { class: "row" }, h("code", { class: "grow" }, location.origin), copyButton(location.origin))));
       refresh();
     } catch (err) {
       notice.replaceChildren(message(err.message, "error"));
+    } finally {
+      submit.disabled = false;
     }
   }
 
   refresh();
   return h("section", { class: "panel" },
     h("h2", {}, "Apps"),
-    h("p", { class: "muted small" }, "A token lets an app like Mangaki read and update your list. It can't create other tokens."),
+    h("p", { class: "muted small" }, "A token lets an app or a script read and change your list. It can't create, list or revoke tokens. ",
+      h("a", { href: "https://github.com/jutsustudio/chapter-tracker#api", target: "_blank", rel: "noopener" }, "How apps use it")),
     list,
-    h("form", { class: "row", onsubmit: create }, name, h("button", { class: "primary" }, "Create token")),
+    h("form", { class: "row token-form", onsubmit: create }, h("label", { class: "grow" }, "Name", name), submit),
     created,
     notice,
   );
